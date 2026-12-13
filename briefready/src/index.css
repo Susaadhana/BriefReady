@@ -1,0 +1,9 @@
+@tailwind base;@tailwind components;@tailwind utilities;
+body{@apply bg-bg text-ink font-sans antialiased}
+:focus-visible{@apply outline outline-2 outline-offset-2 outline-violet2}
+@layer components{
+.box{@apply rounded-2xl border border-white/10 bg-card/70 backdrop-blur p-5}
+.btn{@apply inline-flex items-center gap-2 rounded-lg border border-white/15 px-4 py-2 text-sm font-semibold transition hover:bg-white/10}
+.primary{@apply border-transparent bg-accent hover:bg-violet2}
+.field{@apply w-full rounded-lg border border-white/10 bg-bg/60 p-2 text-sm}
+mark{@apply rounded px-1 text-ink}}
