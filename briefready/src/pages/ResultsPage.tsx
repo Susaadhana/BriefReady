@@ -1,14 +1,15 @@
 import {useState} from "react";import {Link} from "react-router-dom";
-import type {ProjectAnalysis,Requirement} from "../types";import {FIELDS} from "../data/mockData";import {copy,toast} from "../components/ui";
+import type {ProjectAnalysis,Requirement} from "../types";import {FIELDS} from "../data/mockData";import {copy,toast} from "../components/ui";import {exportPdf} from "../services/analysisService";
 const tone={confirmed:"border-l-green-400",unclear:"border-l-amber-400",missing:"border-l-red-400"};
 export default function Results({a,update,fields,setFields}:{a:ProjectAnalysis;update:(a:ProjectAnalysis)=>void;fields:Record<string,string>;setFields:(f:Record<string,string>)=>void}){
-const [tab,setTab]=useState("all"),[edit,setEdit]=useState("");
+const [tab,setTab]=useState("all"),[edit,setEdit]=useState(""),[exporting,setExporting]=useState(false);
+const doExport=()=>{if(exporting)return;setExporting(true);exportPdf(a).then(()=>toast("PDF downloaded"),e=>toast((e as Error).message)).finally(()=>setExporting(false))};
 const n=(s:string)=>a.requirements.filter(r=>r.status===s).length;
 const total=a.requirements.length,score=Math.round(100*n("confirmed")/Math.max(1,total+a.conflicts.length));
 const patch=(id:string,p:Partial<Requirement>)=>update({...a,requirements:a.requirements.map(r=>r.id===id?{...r,...p}:r)});
 const setQ=(id:string,question:string)=>update({...a,questions:a.questions.map(q=>q.id===id?{...q,question}:q)});
 return <main className="mx-auto max-w-6xl space-y-8 px-4 py-8">
-<div className="flex flex-wrap items-center gap-2"><h1 className="mr-auto text-3xl font-extrabold">{a.projectName}</h1><Link className="btn" to="/workspace">New analysis</Link><button className="btn" onClick={()=>toast("Export is coming soon")}>Export</button><Link className="btn primary" to="/brief">Open brief</Link></div>
+<div className="flex flex-wrap items-center gap-2"><h1 className="mr-auto text-3xl font-extrabold">{a.projectName}</h1><Link className="btn" to="/workspace">New analysis</Link><button className="btn" disabled={exporting} onClick={doExport}>{exporting?"Exporting…":"Export PDF"}</button><Link className="btn primary" to="/brief">Open brief</Link></div>
 {a.isDemo&&<p className="rounded-lg bg-amber-500/15 p-3 text-sm text-amber-200">Demonstration data for the sample e-commerce request. This is not AI analysis of your text.</p>}
 <p className="box text-mute">Original request: “{a.originalRequest}”</p>
 <div className="grid grid-cols-2 gap-3 md:grid-cols-5">{[["Total",total],["Confirmed",n("confirmed")],["Unclear",n("unclear")],["Missing",n("missing")],["Conflicts",a.conflicts.length]].map(([l,v])=><div className="box" key={l}><b className="text-3xl">{v}</b><p className="text-sm text-mute">{l}</p></div>)}</div>
