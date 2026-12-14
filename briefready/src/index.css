@@ -7,3 +7,4 @@ body{@apply bg-bg text-ink font-sans antialiased}
 .primary{@apply border-transparent bg-accent hover:bg-violet2}
 .field{@apply w-full rounded-lg border border-white/10 bg-bg/60 p-2 text-sm}
 mark{@apply rounded px-1 text-ink}}
+.btn:disabled{opacity:.55;cursor:not-allowed}
