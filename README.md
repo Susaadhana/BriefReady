@@ -25,7 +25,7 @@ A client says *"Build a modern one-page e-commerce site quickly, and add a separ
 | Frontend | React 18, TypeScript, Vite 5, Tailwind CSS, React Router, Framer Motion, lucide-react |
 | Backend | Python 3.11+, FastAPI, Uvicorn, Pydantic 2, SQLAlchemy 2 (SQLite by default, MySQL optional), httpx, ReportLab |
 | AI | Any OpenAI-compatible Chat Completions API (Groq, OpenAI, OpenRouter, Gemini, Ollama ...) |
-| Hosting | Vercel (frontend) and Render (backend), both on free plans |
+| Hosting | GitHub Pages or Vercel (frontend) and Render (backend), all free |
 
 ## Folder structure
 
@@ -53,6 +53,7 @@ BriefReady/
 │   ├── .env.example
 │   ├── requirements.txt
 │   └── README.md                Detailed backend guide and troubleshooting
+├── .github/workflows/deploy-pages.yml   Builds and publishes the frontend to GitHub Pages
 ├── render.yaml                  Render Blueprint for the backend
 ├── .gitignore
 └── README.md
@@ -175,7 +176,7 @@ npm run build
 
 ## Deployment (free tiers)
 
-GitHub Pages cannot run Python, so the backend goes to **Render** and the frontend to **Vercel**. Deploy the backend first, because the frontend needs its URL.
+GitHub Pages cannot run Python, so the backend goes to **Render** and the frontend to **GitHub Pages** (or Vercel). Deploy the backend first, because the frontend needs its URL.
 
 ### 1. Backend on Render
 
@@ -184,7 +185,17 @@ GitHub Pages cannot run Python, so the backend goes to **Render** and the fronte
 2. When asked, enter `AI_API_KEY`, `AI_MODEL` and `AI_BASE_URL`. Set `CORS_ORIGINS` to `http://localhost:5173` for now.
 3. After it deploys, open `https://<service>.onrender.com/api/health`. It should show `"status":"ok"`.
 
-### 2. Frontend on Vercel
+### 2. Frontend on GitHub Pages (recommended for this repo)
+
+The workflow `.github/workflows/deploy-pages.yml` builds `briefready/` and publishes it on every push to `main`.
+
+1. **Settings > Pages > Build and deployment > Source:** choose **GitHub Actions** (not "Deploy from a branch").
+2. **Settings > Secrets and variables > Actions > Variables tab > New repository variable:** name `VITE_API_BASE_URL`, value `https://<service>.onrender.com`.
+3. **Settings > General > Default branch:** switch to `main`. By default only the default branch is allowed to deploy to Pages.
+4. **Actions > Deploy frontend to GitHub Pages > Run workflow** (or push to `main`).
+5. The site appears at `https://<username>.github.io/BriefReady/`.
+
+### 2b. Frontend on Vercel (alternative)
 
 1. Sign in at https://vercel.com with GitHub, choose **Add New > Project** and import this repository.
 2. Set **Root Directory** to `briefready`. The framework (Vite), build command (`npm run build`) and output folder (`dist`) are detected automatically.
@@ -192,7 +203,7 @@ GitHub Pages cannot run Python, so the backend goes to **Render** and the fronte
 
 ### 3. Connect them
 
-Back in Render, open **Environment**, set `CORS_ORIGINS` to your Vercel URL (e.g. `https://briefready.vercel.app`, with no trailing slash) and save. Render restarts the service.
+Back in Render, open **Environment** and set `CORS_ORIGINS` to your frontend's *origin*: the scheme and host only, with no path and no trailing slash. For GitHub Pages that is `https://<username>.github.io`; for Vercel it is e.g. `https://briefready.vercel.app`. Save. Render restarts the service.
 
 **Free-tier notes:**
 - Render's free service sleeps after about 15 minutes of no traffic, so the first request can take up to a minute. The app tells the user to retry.
