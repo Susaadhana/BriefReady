@@ -1,0 +1,26 @@
+# ---- Secrets (never commit) ----
+.env
+.env.*
+!.env.example
+
+# ---- Frontend (briefready/) ----
+node_modules/
+dist/
+*.local
+
+# ---- Backend (backend/) ----
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.pytest_cache/
+*.db
+*.db-journal
+
+# ---- Editors / OS ----
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log
